@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البحث عن صنف - EGY.PAL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50; /* أخضر أساسي */
+            --primary-dark: #388E3C;   /* أخضر غامق */
+            --secondary-color: #FFC107; /* أصفر ثانوي */
+            --text-color: #333;
+            --light-bg: #f8f8f8;
+            --white-bg: #ffffff;
+            --border-color: #eee;
+            --button-hover: #FFD740;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: var(--white-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .search-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .search-section h1 {
+            color: var(--primary-color);
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            width: 80%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        #searchInput {
+            width: 100%;
+            padding: 12px 20px;
+            padding-left: 50px; /* مسافة لأيقونة البحث */
+            border: 2px solid var(--primary-color);
+            border-radius: 30px;
+            font-size: 1.1em;
+            outline: none;
+            box-sizing: border-box; /* لضمان أن العرض يشمل البادينغ والحدود */
+            transition: border-color 0.3s ease;
+        }
+
+        #searchInput:focus {
+            border-color: var(--secondary-color);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: auto; /* لضبط الاتجاه في RTL */
+            left: 15px; /* مسافة من اليسار */
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-dark);
+            font-size: 1.5em;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .food-item-card {
+            background-color: var(--light-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .food-item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .food-item-card h3 {
+            color: var(--primary-dark);
+            font-size: 1.2em;
+            margin-top: 0;
+            margin-bottom: 5px;
+        }
+
+        .food-item-card p {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+            flex-grow: 1; /* للسماح للوصف بأخذ المساحة المتاحة */
+        }
+
+        .food-item-card a {
+            display: block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .food-item-card a:hover {
+            background-color: var(--primary-dark);
+        }
+
+        #noResults {
+            text-align: center;
+            color: #777;
+            font-size: 1.1em;
+            margin-top: 30px;
+            display: none; /* يتم إظهاره بواسطة JavaScript */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                padding: 15px;
+            }
+            .search-input-wrapper {
+                width: 95%;
+            }
+            #searchInput {
+                font-size: 1em;
+                padding: 10px 15px;
+                padding-left: 45px;
+            }
+            .search-icon {
+                font-size: 1.3em;
+                left: 10px;
+            }
+            .results-grid {
+                grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+                gap: 15px;
+            }
+            .food-item-card {
+                padding: 10px;
+            }
+            .food-item-card h3 {
+                font-size: 1.1em;
+            }
+            .food-item-card p {
+                font-size: 0.8em;
+            }
+            .food-item-card a {
+                padding: 8px 12px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="search-section">
+            <h1>ابحث عن صنف غذائي</h1>
+            <div class="search-input-wrapper">
+                <input type="text" id="searchInput" placeholder="اكتب اسم الصنف هنا..." onkeyup="filterFoodItems()">
+                <i class="search-icon">🔍</i>
+            </div>
+        </div>
+
+        <div id="results" class="results-grid">
+        </div>
+
+        <p id="noResults">لم يتم العثور على نتائج مطابقة.</p>
+    </div>
+
+    <script>
+        const foodItems = [
+            { name: "البيض", url: "https://egg-gray.vercel.app/", desc: "مصدر بروتين كامل وغني بالفيتامينات." },
+            { name: "الحليب", url: "https://milk-jade.vercel.app/", desc: "مشروب غني بالكالسيوم والفيتامينات." },
+            { name: "صدور الدجاج", url: "https://chicken1-alpha.vercel.app/", desc: "مصدر ممتاز للبروتين قليل الدهن." },
+            { name: "الترمس", url: "https://lupine-two.vercel.app/", desc: "بقوليات غنية بالألياف والبروتين." },
+            { name: "الدقيق الأبيض", url: "https://white-flour-1.vercel.app/", desc: "مكون أساسي في العديد من المخبوزات." },
+            { name: "الجبنة القريش", url: "https://cotatge-cheese.vercel.app/", desc: "جبنة طازجة منخفضة السعرات وغنية بالبروتين." },
+            { name: "الموز", url: "https://banana-gold.vercel.app/", desc: "فاكهة غنية بالبوتاسيوم والطاقة." },
+            { name: "الكبد البقري", url: "https://beef-liver.vercel.app/", desc: "غني بالحديد والفيتامينات." },
+            { name: "الأرز المصري", url: "https://egyrice.vercel.app/", desc: "أرز قصير الحبة شائع في المطبخ المصري." },
+            { name: "الأرز البسمتي", url: "https://basmati-xi.vercel.app/", desc: "أرز طويل الحبة ذو رائحة مميزة." },
+            { name: "البطاطس", url: "https://potato-delta.vercel.app/", desc: "خضروات نشوية متعددة الاستخدامات." },
+            { name: "العدس", url: "https://letlis.vercel.app/", desc: "بقوليات غنية بالبروتين والألياف." },
+            { name: "الفول السوداني", url: "https://peanuts-rho.vercel.app/", desc: "وجبة خفيفة غنية بالبروتين والدهون الصحية." },
+            { name: "السكر", url: "https://sugar-two.vercel.app/", desc: "مصدر سريع للطاقة." },
+            { name: "عسل النحل", url: "https://honey-blue.vercel.app/", desc: "محلي طبيعي ذو فوائد صحية." },
+            { name: "الزبدة", url: "https://butter-self.vercel.app/", desc: "دهون غنية بالطاقة والفيتامينات." },
+            { name: "الحمص", url: "https://chickpeas-six.vercel.app/", desc: "بقوليات متعددة الاستخدامات وغنية بالبروتين." },
+            { name: "الفول", url: "https://beans-opal-sigma.vercel.app/", desc: "غني بالبروتين والألياف، أساسي في وجبات الإفطار." },
+            { name: "الخيار", url: "https://cucumber.vercel.app/", desc: "مرطب ومنخفض السعرات الحرارية." },
+            { name: "الطماطم", url: "https://tomato-beta-two.vercel.app/", desc: "مصدر للفيتامينات ومضادات الأكسدة." },
+            { name: "الثوم", url: "https://garlic-six.vercel.app/", desc: "يضيف نكهة قوية وله خصائص صحية." },
+            { name: "المكرونة", url: "https://pasta-two.vercel.app/", desc: "مصدر جيد للكربوهيدرات والطاقة." },
+            { name: "الشوفان", url: "https://shofan1.vercel.app/", desc: "حبوب كاملة غنية بالألياف ومفيدة لصحة القلب." },
+            { name: "البطيخ", url: "https://watermelon-mu-one.vercel.app/", desc: "حاسبة للسعرات والماكروز للبطيخ الطازج." },
+            { name: "الأفوكادو", url: "https://avocado-two-cyan.vercel.app/", desc: "حاسبة للسعرات والماكروز للأفوكادو الطازج." },
+            { name: "كبدة الدجاج", url: "https://chicken-liver.vercel.app/", desc: "حاسبة للسعرات والماكروز لكبدة الدجاج النيئة والمطبوخة." },
+            { name: "التمر", url: "https://dates-livid.vercel.app/", desc: "حاسبة للسعرات والماكروز للتمر المجفف." },
+            { name: "العنب", url: "https://grapes-xi.vercel.app/", desc: "حاسبة للسعرات والماكروز للعنب الطازج." },
+            { name: "لحم البقر المفروم", url: "https://ground-beef.vercel.app/", desc: "حاسبة للسعرات والماكروز للحم البقر المفروم بنسب دهن وحالات مختلفة (قليل/متوسط/عالي الدهن - نيئ/مطبوخ)." },
+            { name: "الجوافة", url: "https://guava-blue.vercel.app/", desc: "حاسبة للسعرات والماكروز للجوافة الطازجة." },
+            { name: "الكيوي", url: "https://kewei.vercel.app/", desc: "حاسبة للسعرات والماكروز للكيوي الطازج." },
+            { name: "المانجو", url: "https://mango-gold.vercel.app/", desc: "حاسبة للسعرات والماكروز للمانجو الطازجة." },
+            { name: "الزيت", url: "https://oil-xi.vercel.app/", desc: "حاسبة للسعرات والماكروز لأنواع الزيت المختلفة (زيت الزيتون/الذرة/دوار الشمس/النخيل/الخليط) وتفاصيل الدهون." },
+            { name: "تونة معلبة", url: "https://tuna-1.vercel.app/", desc: "حاسبة للسعرات والماكروز للتونة المعلبة في الماء (وزن مصفى)." },
+            { name: "سمك بوري", url: "https://mullet-fish.vercel.app/", desc: "حاسبة للسعرات والماكروز لسمك البوري النيئ والمطبوخ." },
+            { name: "بذور الشيا", url: "https://shia-seeds-1.vercel.app/", desc: "حاسبة للسعرات والماكروز لبذور الشيا الجافة." },
+            { name: "الشعرية", url: "https://noodels.vercel.app/", desc: "حاسبة للسعرات والماكروز للشعرية النيئة والمطبوخة." },
+            { name: "البرتقال", url: "https://orange-liard-eight.vercel.app/", desc: "حاسبة للسعرات والماكروز للبرتقال الطازج." },
+            { name: "سمك سالمون", url: "https://salmon-ten.vercel.app/", desc: "حاسبة للسعرات والماكروز لسمك السالمون النيئ والمطبوخ." },
+            { name: "اللحم البقري", url: "https://beef-beryl.vercel.app/", desc: "حاسبة للسعرات والماكروز لقطع اللحم البقري (نيئ/مطبوخ - قليل/متوسط/عالي الدهن)." },
+            {
+                name: "اللوز",
+                desc: "غني بالأحماض الدهنية الصحية، يساعد على خفض الكوليسترول ويقوي العظام.",
+                url: "https://almond-two.vercel.app/"
+            },
+            {
+                name: "التفاح",
+                desc: "يحتوي على الألياف والفلافونويد التي تعزز صحة الجهاز الهضمي وتقلل الكوليسترول.",
+                url: "https://apple-zeta-two.vercel.app/"
+            },
+            {
+                name: "الخبز",
+                desc: "مصدر أساسي للطاقة والكربوهيدرات المعقدة، ومهم لصحة الجهاز الهضمي.",
+                url: "https://bread-kappa.vercel.app/"
+            },
+            {
+                name: "عدس أسود",
+                desc: "غني بالبروتين والألياف وحمض الفوليك، وهو بديل ممتاز للحوم.",
+                url: "https://black-letlis-ii3y.vercel.app/"
+            },
+            {
+                name: "سردين معلب",
+                desc: "مصدر رائع لأوميجا 3 والكالسيوم وفيتامين د، يدعم صحة العظام والقلب.",
+                url: "https://canned-sardin.vercel.app/"
+            },
+            {
+                name: "بندق",
+                desc: "غني بالدهون الصحية ومضادات الأكسدة، يعزز صحة القلب ويحمي من الالتهابات.",
+                url: "https://hazelnut-inky.vercel.app/"
+            },
+            {
+                name: "لبن رايب",
+                desc: "غني بالبروتين والكالسيوم، يحتوي على بكتيريا البروبيوتيك المفيدة لتحسين الهضم.",
+                url: "https://milk-rayeb.vercel.app/"
+            },
+            {
+                name: "بامية",
+                desc: "غنية بالألياف والفيتامينات، تساعد على تطهير القولون وتعزيز صحة الجهاز الهضمي.",
+                url: "https://okra-sigma.vercel.app/"
+            },
+            {
+                name: "سردين",
+                desc: "مصدر ممتاز لأوميجا 3 والكالسيوم، يحمي من أمراض القلب ويدعم صحة العظام.",
+                url: "https://sardin.vercel.app/"
+            },
+            {
+                name: "عصير قصب السكر",
+                desc: "مصدر سريع للطاقة، يساعد على تنشيط الكبد ويحارب الإمساك.",
+                url: "https://sugarcane-juice.vercel.app/"
+            },
+            {
+                name: "سمك بلطي",
+                desc: "غني بالبروتين عالي الجودة وفيتامين B12، مثالي لبناء العضلات ودعم صحة العظام.",
+                url: "https://tilapia-fish.vercel.app/"
+            },
+            {
+                name: "تونة",
+                desc: "مصدر ممتاز للبروتين وأوميجا 3، يساعد على صحة القلب وإدارة الوزن.",
+                url: "https://tuna1.vercel.app/"
+            },
+            {
+                name: "زبادي",
+                desc: "يحتوي على البروبيوتيك الذي يعزز صحة الأمعاء ويقوي المناعة.",
+                url: "https://yogurt-mu.vercel.app/"
+            }
+        ];
+
+        const resultsDiv = document.getElementById('results');
+        const noResultsMessage = document.getElementById('noResults');
+
+        function displayFoodItems(itemsToDisplay) {
+            resultsDiv.innerHTML = ''; // مسح النتائج السابقة
+            if (itemsToDisplay.length === 0) {
+                noResultsMessage.style.display = 'block';
+            } else {
+                noResultsMessage.style.display = 'none';
+                itemsToDisplay.forEach(item => {
+                    const card = document.createElement('div');
+                    card.classList.add('food-item-card');
+                    card.innerHTML = `
+                        <h3>${item.name}</h3>
+                        <p>${item.desc}</p>
+                        <a href="${item.url}" target="_blank">احسب سعراته</a>
+                    `;
+                    resultsDiv.appendChild(card);
+                });
+            }
+        }
+
+        function filterFoodItems() {
+            const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filtered = foodItems.filter(item => 
+                item.name.toLowerCase().includes(searchTerm) ||
+                item.desc.toLowerCase().includes(searchTerm)
+            );
+            displayFoodItems(filtered);
+        }
+
+        // عرض جميع الأصناف عند تحميل الصفحة لأول مرة
+        document.addEventListener('DOMContentLoaded', () => {
+            displayFoodItems(foodItems);
+            filterFoodItems(); // لضمان تطبيق أي بحث مسبق
+        });
+    </script>
+</body>
+</html>
